@@ -201,7 +201,7 @@ It has been tested with BuddyX, BuddyX Pro and Reign, in light and dark mode, an
 
 The preview always matches the link being posted, and members can no longer embed their own frames.
 
-* Fix      - Editing, replacing or mistyping a link now removes the old preview, so a post can no longer go out with a card for a link it no longer contains.
+* Fix      - Editing, replacing or mistyping a link now removes the old preview, and a card is only saved when its link is still in the post, so a post can no longer go out with a card for a link it no longer contains.
 * Fix      - Cancelling a preview on a comment now keeps the comment free of a card. The card used to come back after posting.
 * Fix      - Removing the image from a preview before posting now saves the card without that image.
 * Fix      - Reddit links are now skipped on every Reddit address, and the composer says so instead of showing a card that disappears on posting.

@@ -299,6 +299,26 @@ if ( ! function_exists( 'bp_activity_link_preview_is_skipped_url' ) ) {
 	}
 }
 
+if ( ! function_exists( 'bp_activity_link_preview_url_in_content' ) ) {
+	/**
+	 * True when the previewed URL is still in the text being saved.
+	 *
+	 * The composer sends the card's URL in hidden fields. If the member edited the link
+	 * afterwards (or another form sends stale fields), the card would describe a link the
+	 * post no longer has. Scheme, a leading "www." and a trailing slash are ignored, since
+	 * the composer adds them to links typed without them.
+	 *
+	 * @since 1.7.8
+	 * @param string $url     Previewed URL.
+	 * @param string $content Activity or comment text.
+	 * @return bool
+	 */
+	function bp_activity_link_preview_url_in_content( $url, $content ) {
+		$needle = rtrim( (string) preg_replace( '#^https?://(www\.)?#i', '', (string) $url ), '/' );
+		return '' !== $needle && false !== stripos( html_entity_decode( (string) $content, ENT_QUOTES ), $needle );
+	}
+}
+
 if ( ! function_exists( 'bp_activity_link_preview_is_blocked_host' ) ) {
 	/**
 	 * Determine whether a host points at a private, loopback, or reserved address.
@@ -810,7 +830,7 @@ if ( ! function_exists( 'bp_activity_link_preview_save_link_data' ) ) {
 			$link_wp_embed            = ! empty( $_POST['link_wp_embed'] );
 			$link_preview_data['url'] = $link_url;
 
-			if ( bp_activity_link_preview_is_skipped_url( $link_preview_data['url'] ) ) {
+			if ( bp_activity_link_preview_is_skipped_url( $link_url ) || ! bp_activity_link_preview_url_in_content( $link_url, $activity->content ) ) {
 				return;
 			}
 
@@ -856,7 +876,7 @@ if ( ! function_exists( 'bp_activity_link_preview_save_link_data' ) ) {
 
 			$comment_link_preview_data['url'] = $comment_link_url;
 
-			if ( bp_activity_link_preview_is_skipped_url( $comment_link_preview_data['url'] ) ) {
+			if ( bp_activity_link_preview_is_skipped_url( $comment_link_url ) || ! bp_activity_link_preview_url_in_content( $comment_link_url, $activity->content ) ) {
 				return;
 			}
 
@@ -1184,8 +1204,8 @@ if ( ! function_exists( 'bp_activity_link_preview_data_embed_rest_api' ) ) {
 
 		// Add comment link preview data if it's a comment.
 		if ( 'activity_comment' === $activity->type ) {
-			$bp_activity_comment_link_data              = bp_activity_get_meta( $activity->id, '_bp_activity_comment_link_preview_data', true );
 			// A cancelled preview is stored as a marker with no URL: report it as no preview.
+			$bp_activity_comment_link_data              = bp_activity_get_meta( $activity->id, '_bp_activity_comment_link_preview_data', true );
 			$response->data['bp_activity_comment_link'] = empty( $bp_activity_comment_link_data['url'] ) ? '' : $bp_activity_comment_link_data;
 		}
 
