@@ -56,7 +56,7 @@
     {
       "name": "Usage",
       "folder": "usage",
-      "description": "Share a link in a post or comment, and how previews behave on BuddyPress, BuddyBoss and popular themes.",
+      "description": "Share a link in a post or comment, and how previews behave on popular BuddyPress themes.",
       "pages": [
         {
           "slug": "sharing-a-link",

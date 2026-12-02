@@ -18,4 +18,4 @@ The plugin has no settings screen. Previews start working as soon as you activat
 
 ## Requirements at a glance
 
-The plugin needs BuddyPress or BuddyBoss Platform to be active. If neither is active, the plugin deactivates itself and shows an admin notice explaining why. See the Requirements page for the full list.
+The plugin needs BuddyPress, and WordPress will not activate it without BuddyPress. It is not for BuddyBoss Platform, which has its own link previews. See the Requirements page for the full list.

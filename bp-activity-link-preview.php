@@ -5,7 +5,7 @@
  * Plugin Name:       Activity Link Preview For BuddyPress
  * Plugin URI:        https://wbcomdesigns.com/downloads/buddypress-activity-link-preview/
  * Description:       BuddyPress activity link preview displays as image title and description from the site when links are used in activity posts.
- * Version:           1.7.7
+ * Version:           1.7.8
  * Author:            wbcomdesigns
  * Author URI:        https://wbcomdesigns.com/
  * License:           GPL-2.0+
@@ -14,6 +14,7 @@
  * Domain Path:       /languages
  * Requires at least: 6.5
  * Requires PHP:      8.1
+ * Requires Plugins:  buddypress
  *
  * @package           Buddypress-activity-link-preview
  * @link              https://wbcomdesigns.com/
@@ -31,7 +32,7 @@ if ( defined( 'ACTIVITY_LINK_PREVIEW_FOR_BUDDYPRESS_LOADED' ) ) {
 }
 define( 'ACTIVITY_LINK_PREVIEW_FOR_BUDDYPRESS_LOADED', __FILE__ );
 
-define( 'BP_ACTIVITY_LINK_PREVIEW_VERSION', '1.7.7' );
+define( 'BP_ACTIVITY_LINK_PREVIEW_VERSION', '1.7.8' );
 define( 'BP_ACTIVITY_LINK_PREVIEW_URL', plugin_dir_url( __FILE__ ) );
 define( 'BP_ACTIVITY_LINK_PREVIEW_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -61,67 +62,6 @@ if ( ! function_exists( 'bp_activity_link_preview_load_textdomain' ) ) {
 }
 add_action( 'init', 'bp_activity_link_preview_load_textdomain' );
 
-if ( ! function_exists( 'bp_activity_link_preview_is_bp_active' ) ) {
-	/**
-	 * Check if BuddyPress or BuddyBoss Platform is active.
-	 *
-	 * @since 1.7.1
-	 * @return bool True if either BuddyPress or BuddyBoss is active.
-	 */
-	function bp_activity_link_preview_is_bp_active() {
-		// Check for BuddyPress.
-		if ( class_exists( 'BuddyPress' ) ) {
-			return true;
-		}
-		// Check for BuddyBoss Platform.
-		if ( defined( 'BP_PLATFORM_VERSION' ) || class_exists( 'BuddyBoss_Platform' ) ) {
-			return true;
-		}
-		return false;
-	}
-}
-
-if ( ! function_exists( 'bp_activity_link_preview_admin_notice' ) ) {
-	/**
-	 * Display admin notice if BuddyPress/BuddyBoss is not active.
-	 *
-	 * @since 1.7.1
-	 */
-	function bp_activity_link_preview_admin_notice() {
-		?>
-		<div class="notice notice-error">
-			<p>
-				<?php
-				// One translatable sentence with a placeholder: translations must be
-				// free to move the plugin name, so the name and the rest of the
-				// sentence are never two concatenated __() fragments.
-				printf(
-					/* translators: %s: plugin name, wrapped in a <strong> tag. */
-					esc_html__( '%s requires BuddyPress or BuddyBoss Platform to be installed and active.', 'buddypress-activity-link-preview' ),
-					'<strong>' . esc_html__( 'Activity Link Preview For BuddyPress', 'buddypress-activity-link-preview' ) . '</strong>'
-				);
-				?>
-			</p>
-		</div>
-		<?php
-	}
-}
-
-if ( ! function_exists( 'bp_activity_link_preview_requires_buddypress' ) ) {
-	/**
-	 * Deactivate plugin if BuddyPress/BuddyBoss is not active.
-	 *
-	 * @since 1.7.1
-	 */
-	function bp_activity_link_preview_requires_buddypress() {
-		if ( ! bp_activity_link_preview_is_bp_active() ) {
-			deactivate_plugins( plugin_basename( __FILE__ ) );
-			add_action( 'admin_notices', 'bp_activity_link_preview_admin_notice' );
-		}
-	}
-}
-add_action( 'admin_init', 'bp_activity_link_preview_requires_buddypress' );
-
 if ( ! function_exists( 'bp_activity_link_preview_bootstrap' ) ) {
 	/**
 	 * Bootstrap the plugin - register all hooks.
@@ -133,9 +73,6 @@ if ( ! function_exists( 'bp_activity_link_preview_bootstrap' ) ) {
 		// Enqueue scripts and styles.
 		add_action( 'wp_enqueue_scripts', 'bp_activity_link_preview_enqueue_scripts' );
 		add_action( 'bp_before_activity_post_form', 'bp_activity_link_preview_enqueue_for_post_form' );
-
-		// Remove BuddyBoss duplicate preview.
-		add_action( 'bp_init', 'bp_activity_link_preview_disable_buddyboss_preview', 999 );
 
 		// AJAX handler.
 		add_action( 'wp_ajax_bp_activity_parse_url_preview', 'bp_activity_parse_url_preview' );
@@ -149,9 +86,6 @@ if ( ! function_exists( 'bp_activity_link_preview_bootstrap' ) ) {
 		// Initialize comment filter.
 		add_action( 'bp_init', 'bp_activity_link_preview_init_comment_filter' );
 
-		// Allow additional HTML tags.
-		add_filter( 'bp_activity_allowed_tags', 'bp_activity_link_preview_allowed_tags' );
-
 		// REST API integration.
 		add_filter( 'bp_rest_activity_prepare_value', 'bp_activity_link_preview_data_embed_rest_api', 10, 3 );
 
@@ -164,10 +98,11 @@ if ( ! function_exists( 'bp_activity_link_preview_bootstrap' ) ) {
 add_action(
 	'plugins_loaded',
 	function () {
-		if ( bp_activity_link_preview_is_bp_active() ) {
+		// "Requires Plugins: buddypress" stops activation without BuddyPress, and BuddyBoss
+		// Platform (its own link previews) is not that plugin. This guard covers a copy that was
+		// already active when BuddyPress went away or BuddyBoss replaced it.
+		if ( class_exists( 'BuddyPress' ) && ! defined( 'BP_PLATFORM_VERSION' ) ) {
 			bp_activity_link_preview_bootstrap();
-		} else {
-			add_action( 'admin_notices', 'bp_activity_link_preview_admin_notice' );
 		}
 	},
 	20
@@ -255,11 +190,6 @@ if ( ! function_exists( 'bp_activity_link_preview_enqueue_assets' ) ) {
 		wp_enqueue_script( 'facebook-js', 'https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v21.0', array( 'jquery' ), BP_ACTIVITY_LINK_PREVIEW_VERSION, true );
 		wp_enqueue_script( 'bp-activity-link-preview-js', BP_ACTIVITY_LINK_PREVIEW_URL . 'assets/js/bp-activity-link-preview.js', array( 'jquery' ), BP_ACTIVITY_LINK_PREVIEW_VERSION, true );
 
-		// Detect if BuddyBoss is active with its own link preview (the JS stands
-		// down for BuddyBoss's native preview to avoid duplicate cards).
-		$buddyboss_active              = function_exists( 'buddyboss_theme' ) || class_exists( 'BuddyBoss_Platform' );
-		$buddyboss_link_preview_active = $buddyboss_active && function_exists( 'bp_is_activity_link_preview_active' ) && bp_is_activity_link_preview_active();
-
 		// Only the keys the frontend script actually reads are localized. Youzify
 		// stand-down is handled server-side in the render path, so no Youzify flags
 		// are passed to JS.
@@ -274,10 +204,9 @@ if ( ! function_exists( 'bp_activity_link_preview_enqueue_assets' ) ) {
 			'bp-activity-link-preview-js',
 			'bp_activity_link_preview',
 			array(
-				'ajaxurl'                       => admin_url( 'admin-ajax.php' ),
-				'nonce'                         => wp_create_nonce( 'bp_activity_link_preview_nonce' ),
-				'buddyboss_link_preview_active' => $buddyboss_link_preview_active,
-				'i18n'                          => array(
+				'ajaxurl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'bp_activity_link_preview_nonce' ),
+				'i18n'    => array(
 					'cancelPreview'      => __( 'Cancel Preview', 'buddypress-activity-link-preview' ),
 					'cancelPreviewImage' => __( 'Cancel Preview Image', 'buddypress-activity-link-preview' ),
 					'previousImage'      => __( 'Previous image', 'buddypress-activity-link-preview' ),
@@ -287,21 +216,6 @@ if ( ! function_exists( 'bp_activity_link_preview_enqueue_assets' ) ) {
 				),
 			)
 		);
-	}
-}
-
-if ( ! function_exists( 'bp_activity_link_preview_disable_buddyboss_preview' ) ) {
-	/**
-	 * Remove BuddyBoss Platform's link preview filter when our plugin is active.
-	 * BuddyBoss adds bp_activity_link_preview at priority 20 which causes duplicate previews.
-	 *
-	 * @since 1.7.1
-	 */
-	function bp_activity_link_preview_disable_buddyboss_preview() {
-		// Check if BuddyBoss Platform is active.
-		if ( defined( 'BP_PLATFORM_VERSION' ) && function_exists( 'bp_activity_link_preview' ) ) {
-			remove_filter( 'bp_get_activity_content_body', 'bp_activity_link_preview', 20 );
-		}
 	}
 }
 
@@ -332,6 +246,12 @@ if ( ! function_exists( 'bp_activity_parse_url_preview' ) ) {
 		$parsed_url = wp_parse_url( $url );
 		$host       = isset( $parsed_url['host'] ) ? $parsed_url['host'] : '';
 
+		// Sites this plugin never previews (Reddit): say so instead of showing a card that
+		// would be dropped on publish.
+		if ( bp_activity_link_preview_is_skipped_url( $url ) ) {
+			wp_send_json( array( 'error' => __( 'Link previews are not shown for this site.', 'buddypress-activity-link-preview' ) ) );
+		}
+
 		// Block requests to private/internal IP ranges and localhost.
 		if ( bp_activity_link_preview_is_blocked_host( $host ) ) {
 			wp_send_json( array( 'error' => __( 'This URL cannot be previewed for security reasons.', 'buddypress-activity-link-preview' ) ) );
@@ -354,6 +274,28 @@ if ( ! function_exists( 'bp_activity_parse_url_preview' ) ) {
 
 		// send json success.
 		wp_send_json( $parse_url_data );
+	}
+}
+
+if ( ! function_exists( 'bp_activity_link_preview_is_skipped_url' ) ) {
+	/**
+	 * True for a URL on a site this plugin never previews.
+	 *
+	 * Reddit is skipped everywhere (composer, save, render), for every Reddit host:
+	 * reddit.com, any subdomain (www., old., np.) and the redd.it short links.
+	 *
+	 * @since 1.7.8
+	 * @param string $url URL to check.
+	 * @return bool
+	 */
+	function bp_activity_link_preview_is_skipped_url( $url ) {
+		$host = strtolower( (string) wp_parse_url( (string) $url, PHP_URL_HOST ) );
+		foreach ( array( 'reddit.com', 'redd.it' ) as $domain ) {
+			if ( $host === $domain || str_ends_with( $host, '.' . $domain ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 }
 
@@ -554,21 +496,6 @@ if ( ! function_exists( 'bp_activity_link_parse_url' ) ) {
 			);
 
 			if ( bp_is_same_site_url( $url ) ) {
-				// BuddyBoss Platform compatibility - add JWT token if available.
-				if ( function_exists( 'bp_enable_private_network' ) && function_exists( 'bb_create_jwt' ) ) {
-					if ( ! bp_enable_private_network() ) {
-						// Add the custom header with the JWT token.
-						$args['headers'] = array(
-							'bb-preview-token' => bb_create_jwt(
-								array(
-									'url' => $url,
-									'iat' => time(),
-									'exp' => time() + 120, // Token validity 2 minutes.
-								)
-							),
-						);
-					}
-				}
 				$args['sslverify'] = false;
 			}
 
@@ -883,7 +810,7 @@ if ( ! function_exists( 'bp_activity_link_preview_save_link_data' ) ) {
 			$link_wp_embed            = ! empty( $_POST['link_wp_embed'] );
 			$link_preview_data['url'] = $link_url;
 
-			if ( false !== strpos( $link_preview_data['url'], 'www.reddit.com' ) ) {
+			if ( bp_activity_link_preview_is_skipped_url( $link_preview_data['url'] ) ) {
 				return;
 			}
 
@@ -912,6 +839,13 @@ if ( ! function_exists( 'bp_activity_link_preview_save_link_data' ) ) {
 			bp_activity_update_meta( $activity->id, '_bp_activity_link_preview_data', $link_preview_data );
 		}
 
+		// The member cancelled this comment's preview. Remember that, so neither the save
+		// fallback below nor the display fallback rebuilds it from the comment text.
+		if ( 'activity_comment' === $activity->type && ! empty( $_POST['comment_link_dismissed'] ) ) {
+			bp_activity_update_meta( $activity->id, '_bp_activity_comment_link_preview_data', array( 'dismissed' => true ) );
+			return;
+		}
+
 		// Handle comment link previews (only if enabled).
 		if ( apply_filters( 'bp_activity_link_preview_enable_comments', true ) && 'activity_comment' === $activity->type && isset( $_POST['comment_link_url'] ) && isset( $_POST['comment_link_title'] ) && isset( $_POST['comment_link_description'] ) && isset( $_POST['comment_link_image'] ) ) {
 			$comment_link_url         = ! empty( $_POST['comment_link_url'] ) ? sanitize_text_field( wp_unslash( $_POST['comment_link_url'] ) ) : '';
@@ -922,7 +856,7 @@ if ( ! function_exists( 'bp_activity_link_preview_save_link_data' ) ) {
 
 			$comment_link_preview_data['url'] = $comment_link_url;
 
-			if ( false !== strpos( $comment_link_preview_data['url'], 'www.reddit.com' ) ) {
+			if ( bp_activity_link_preview_is_skipped_url( $comment_link_preview_data['url'] ) ) {
 				return;
 			}
 
@@ -966,7 +900,7 @@ if ( ! function_exists( 'bp_activity_link_preview_save_link_data' ) ) {
 						'image_url'   => ! empty( $parsed_data['images'] ) ? esc_url_raw( $parsed_data['images'][0] ) : '',
 					);
 
-					if ( false === strpos( $url, 'www.reddit.com' ) ) {
+					if ( ! bp_activity_link_preview_is_skipped_url( $url ) ) {
 						bp_activity_update_meta( $activity->id, '_bp_activity_comment_link_preview_data', $comment_link_preview_data );
 					}
 				}
@@ -1047,19 +981,6 @@ if ( ! function_exists( 'bp_activity_link_preview_content_body_with_comments' ) 
 
 		$activity_id = $activity->id;
 
-		// Skip if BuddyBoss is active and has its own link preview feature.
-		// BuddyBoss renders link previews with class 'bb-activity-link-preview'.
-		if ( function_exists( 'buddyboss_theme' ) || class_exists( 'BuddyBoss_Platform' ) ) {
-			// Check if BuddyBoss link preview is enabled.
-			if ( function_exists( 'bp_is_activity_link_preview_active' ) && bp_is_activity_link_preview_active() ) {
-				return $content;
-			}
-			// Also check content for BuddyBoss preview markup.
-			if ( strpos( $content, 'bb-activity-link-preview' ) !== false || strpos( $content, 'bb-url-scrapper' ) !== false ) {
-				return $content;
-			}
-		}
-
 		// Skip if Youzify is active and has its own URL preview feature.
 		// Youzify stores link preview in 'url_preview' meta and renders via its own templates.
 		if ( defined( 'YOUZIFY_VERSION' ) || class_exists( 'Youzify' ) ) {
@@ -1079,8 +1000,8 @@ if ( ! function_exists( 'bp_activity_link_preview_content_body_with_comments' ) 
 			return $content;
 		}
 
-		// Skip content that already carries a preview. A per-request "seen this id" guard is wrong here:
-		// BuddyBoss filters the same activity twice on its single permalink and the second call lost the card.
+		// Skip content that already carries a preview, so a second pass of this filter on the
+		// same activity (some templates run it twice) does not add a second card.
 		if ( strpos( $content, 'activity-link-preview-container' ) !== false ) {
 			return $content;
 		}
@@ -1153,7 +1074,7 @@ if ( ! function_exists( 'bp_activity_link_preview_comment_content' ) ) {
 						'image_url'   => ! empty( $parsed_data['images'] ) ? esc_url_raw( $parsed_data['images'][0] ) : '',
 					);
 
-					if ( false === strpos( $url, 'www.reddit.com' ) ) {
+					if ( ! bp_activity_link_preview_is_skipped_url( $url ) ) {
 						// Save for future use and render.
 						bp_activity_update_meta( $activity_id, '_bp_activity_comment_link_preview_data', $comment_link_preview_data );
 						$content = bp_activity_link_preview_render_preview( $content, $comment_link_preview_data, true );
@@ -1212,9 +1133,10 @@ if ( ! function_exists( 'bp_activity_link_preview_render_preview' ) ) {
 		}
 
 		// oEmbed videos (YouTube, Vimeo, etc.): output the embed HTML that was
-		// generated by wp_oembed_get() and persisted at save time. It is filtered
-		// through bp_activity_allowed_tags (which allows iframe) on display, so no
-		// live external fetch happens at render time.
+		// generated server-side by wp_oembed_get() at save time (core's oEmbed
+		// providers; discovered ones go through core's wp_filter_oembed_result()).
+		// It is appended after BuddyPress's kses, so no allowed-tags change is needed
+		// and member-typed iframes stay stripped. No live fetch happens at render time.
 		if ( ! empty( $preview_data['wp_embed'] ) && ! empty( $preview_data['embed_html'] ) ) {
 			$content .= '<div class="' . esc_attr( $css_class ) . ' activity-video-preview">' . $preview_data['embed_html'] . '</div>';
 			return $content;
@@ -1247,70 +1169,6 @@ if ( ! function_exists( 'bp_activity_link_preview_render_preview' ) ) {
 	}
 }
 
-if ( ! function_exists( 'bp_activity_link_preview_allowed_tags' ) ) {
-	/**
-	 * Add allowed HTML tags for link previews in BuddyPress activity content.
-	 *
-	 * @param array $tags Allowed HTML tags.
-	 * @return array Modified allowed tags.
-	 */
-	function bp_activity_link_preview_allowed_tags( $tags ) {
-		$tags['div'] = array(
-			'class'       => array(),
-			'id'          => array(),
-			'style'       => array(),
-			'data-url'    => array(),
-			'data-href'   => array(),
-			'data-width'  => array(),
-			'data-height' => array(),
-		);
-
-		$tags['img'] = array(
-			'src'    => array(),
-			'alt'    => array(),
-			'width'  => array(),
-			'height' => array(),
-			'class'  => array(),
-			'id'     => array(),
-		);
-
-		$tags['button'] = array(
-			'type'  => array(),
-			'id'    => array(),
-			'class' => array(),
-		);
-
-		$tags['span'] = array(
-			'class' => array(),
-			'id'    => array(),
-		);
-
-		$tags['i'] = array(
-			'class' => array(),
-			'id'    => array(),
-		);
-
-		// Allow oEmbed video iframes (YouTube, Vimeo, etc.). The iframe markup is
-		// produced server-side by wp_oembed_get() for whitelisted providers only,
-		// so it is trusted; this allowlist scopes which attributes survive display.
-		$tags['iframe'] = array(
-			'src'             => array(),
-			'width'           => array(),
-			'height'          => array(),
-			'title'           => array(),
-			'class'           => array(),
-			'style'           => array(),
-			'frameborder'     => array(),
-			'allow'           => array(),
-			'allowfullscreen' => array(),
-			'loading'         => array(),
-			'referrerpolicy'  => array(),
-		);
-
-		return $tags;
-	}
-}
-
 if ( ! function_exists( 'bp_activity_link_preview_data_embed_rest_api' ) ) {
 	/**
 	 * Embed bp activity link preview data in rest api activity endpoint.
@@ -1327,7 +1185,8 @@ if ( ! function_exists( 'bp_activity_link_preview_data_embed_rest_api' ) ) {
 		// Add comment link preview data if it's a comment.
 		if ( 'activity_comment' === $activity->type ) {
 			$bp_activity_comment_link_data              = bp_activity_get_meta( $activity->id, '_bp_activity_comment_link_preview_data', true );
-			$response->data['bp_activity_comment_link'] = $bp_activity_comment_link_data;
+			// A cancelled preview is stored as a marker with no URL: report it as no preview.
+			$response->data['bp_activity_comment_link'] = empty( $bp_activity_comment_link_data['url'] ) ? '' : $bp_activity_comment_link_data;
 		}
 
 		return $response;

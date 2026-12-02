@@ -67,4 +67,3 @@ For a Twitter/X or Facebook link, only `url` is stored. There is no title, descr
 
 - `embed_html` is stored markup, not generated per request, so reading the API never triggers an outbound fetch.
 - Preview data is stored in activity meta, so it is available without re-parsing the activity content.
-- BuddyBoss Platform exposes the same activity endpoint and the filter applies there too.

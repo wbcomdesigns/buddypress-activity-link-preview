@@ -8,18 +8,12 @@ The plugin hooks the standard BuddyPress activity filters (`bp_get_activity_cont
 
 ## BuddyBoss Platform
 
-The plugin runs on BuddyBoss Platform, but it deliberately gets out of the way of BuddyBoss's own link preview:
-
-- If BuddyBoss Platform is active with its native link preview enabled, this plugin stands down and lets BuddyBoss render the card, so there are never two previews on one post.
-- To avoid a duplicate card, the plugin also removes BuddyBoss's own link preview filter when both are active.
-- If you turn the BuddyBoss link preview off, this plugin takes over.
-
-For same-site scrapes on a BuddyBoss private network, the plugin attaches a short-lived BuddyBoss preview token so the fetch is authorised.
+This plugin is not for BuddyBoss Platform, and it is not needed there. BuddyBoss Platform has its own link previews in the composer and the feed. BuddyBoss is not BuddyPress, so WordPress will not activate this plugin on a BuddyBoss site, and a copy that was already active stays off.
 
 ## Youzify
 
-The behaviour mirrors BuddyBoss. If Youzify is active and its wall URL preview is enabled, or Youzify has already saved its own `url_preview` data for an activity, this plugin leaves the content alone so Youzify's preview is the only one shown. Turn the Youzify wall URL preview off and this plugin handles the card instead.
+If Youzify is active and its wall URL preview is enabled, or Youzify has already saved its own `url_preview` data for an activity, this plugin leaves the content alone so Youzify's preview is the only one shown. Turn the Youzify wall URL preview off and this plugin handles the card instead.
 
 ## Themes
 
-The plugin has been tested with popular BuddyPress and BuddyBoss themes including BuddyX, Reign and Youzify. Because it hooks the standard activity filters rather than theme-specific markup, it does not depend on a particular theme. The preview stylesheet reads theme colour tokens and includes dark mode and RTL support.
+The plugin has been tested with popular BuddyPress themes including BuddyX, Reign and Youzify. Because it hooks the standard activity filters rather than theme-specific markup, it does not depend on a particular theme. The preview stylesheet reads theme colour tokens and includes dark mode and RTL support.

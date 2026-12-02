@@ -2,7 +2,7 @@
 
 ## What are the plugin requirements?
 
-WordPress 6.5 or higher, PHP 8.1 or higher, and either BuddyPress 12.0+ or BuddyBoss Platform. If neither BuddyPress nor BuddyBoss is active, the plugin deactivates itself and shows a notice explaining why.
+WordPress 6.5 or higher, PHP 8.1 or higher, and BuddyPress 12.0+. The plugin declares BuddyPress as a required plugin, so WordPress will not activate it until BuddyPress is active.
 
 ## Is there a settings page?
 
@@ -12,7 +12,7 @@ No. The plugin works as soon as it is activated. Behaviour is changed through de
 
 Open Graph tags are preferred, not required. The plugin looks for `og:title`, `og:description` and `og:image` first, and falls back to the page `<title>`, the `<meta name="description">` tag, and the page's images. So a page with no Open Graph tags will usually still preview.
 
-A preview fails when the site blocks automated requests outright, when the response is not HTML the plugin can parse, or when the URL resolves to a private or loopback address that the SSRF guard blocks. Reddit links are deliberately skipped. Genuinely empty pages are remembered for 15 minutes, so if you fix the target page, wait for that window to pass before retesting.
+A preview fails when the site blocks automated requests outright, when the response is not HTML the plugin can parse, or when the URL resolves to a private or loopback address that the SSRF guard blocks. Reddit links are deliberately skipped, on every Reddit address. Genuinely empty pages are remembered for 15 minutes, so if you fix the target page, wait for that window to pass before retesting.
 
 ## How do I disable link previews in comments?
 
@@ -30,7 +30,7 @@ Yes. It includes SSRF protection (blocks internal and private IPs and re-validat
 
 ## Does it work with BuddyBoss?
 
-Yes, and it deliberately gets out of the way of BuddyBoss's own link preview. If BuddyBoss Platform is active with its native link preview enabled, this plugin stands down so you never see two previews on the same post. Turn the BuddyBoss link preview off and this plugin takes over.
+No, and it is not needed there. BuddyBoss Platform has its own link previews in the composer and the feed. BuddyBoss is not BuddyPress, so WordPress will not activate this plugin on a BuddyBoss site, and a copy that was already active stays off.
 
 ## Does it work with Youzify?
 
@@ -46,7 +46,7 @@ Yes. There is no settings screen, but the plugin exposes filters for the parts s
 
 ## Will this work with my theme?
 
-It has been tested with popular BuddyPress and BuddyBoss themes including BuddyX, Reign and Youzify. It hooks the standard BuddyPress activity filters, so it should work with any properly coded BuddyPress-compatible theme.
+It has been tested with popular BuddyPress themes including BuddyX, Reign and Youzify. It hooks the standard BuddyPress activity filters, so it should work with any properly coded BuddyPress-compatible theme.
 
 ## Are there translations?
 

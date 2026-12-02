@@ -4,14 +4,34 @@ Source of truth for this plugin's customer documentation. Markdown only, GitHub 
 
 ## Contents
 
-### Getting started
-- [Introduction](getting-started/introduction.md) - what the plugin does, requirements, why there is no settings page
-- [How it works](getting-started/how-it-works.md) - the member flow, what happens server-side, why a preview sometimes does not appear
-- [Supported platforms and limits](getting-started/supported-platforms.md) - per-link-type behaviour, third-party requests, known limits
+### Getting Started
+- [Introduction](getting-started/introduction.md)
+- [Requirements](getting-started/requirements.md)
+- [Installation](getting-started/installation.md)
+- [How it works](getting-started/how-it-works.md)
+- [Supported platforms and limits](getting-started/supported-platforms.md)
 
-### Developer guide
-- [Filters](developer-guide/filters.md) - all seven filters with signatures and examples. **This is the configuration reference**, because the plugin has no admin UI.
-- [REST API](developer-guide/rest-api.md) - the two activity response keys and their shapes
+### Features
+- [Rich Link Previews](features/rich-link-previews.md)
+- [Internal Member and Group Cards](features/internal-member-and-group-cards.md)
+- [Comments, Videos and Native Embeds](features/comments-and-embeds.md)
+- [Performance and Security](features/performance-and-security.md)
+
+### Usage
+- [Sharing a Link](usage/sharing-a-link.md)
+- [Platform and Theme Compatibility](usage/platform-and-theme-compatibility.md)
+
+### Developer Guide
+- [Filters](developer-guide/filters.md)
+- [AJAX Endpoint and REST API](developer-guide/ajax-and-rest.md)
+- [REST API](developer-guide/rest-api.md)
+- [Data Storage and Caching](developer-guide/data-storage-and-caching.md)
+
+### FAQ
+- [Frequently Asked Questions](faq/faq.md)
+
+### Troubleshooting
+- [Troubleshooting](troubleshooting/troubleshooting.md)
 
 ## Migration note
 
