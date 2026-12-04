@@ -211,6 +211,7 @@ The preview always matches the link being posted, and members can no longer embe
 * Fix      - The close buttons on comment previews are larger and easier to tap, and their hover colour no longer changes with the theme's link colour.
 * Security - Members can no longer place their own embedded frames in activity posts. The plugin no longer widens the HTML BuddyPress allows in posts, which also stops it affecting other plugins' content.
 * Compat   - The plugin now requires BuddyPress, and WordPress will not activate it without it. It is not used on BuddyBoss Platform, which has its own link previews.
+* Compat   - The download now installs into the same activity-link-preview-for-buddypress folder as WordPress.org, and a second copy in another folder is skipped instead of stopping the site with an error.
 
 = 1.7.7 - November 2026 =
 
