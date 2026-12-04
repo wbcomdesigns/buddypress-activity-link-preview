@@ -108,6 +108,28 @@ add_action(
 	20
 );
 
+if ( ! function_exists( 'bp_activity_link_preview_activate' ) ) {
+	/**
+	 * Refuse activation on BuddyBoss Platform, which has its own link previews.
+	 *
+	 * BuddyBoss reports BuddyPress as an active plugin, so "Requires Plugins: buddypress" alone lets
+	 * the plugin activate there.
+	 *
+	 * @since 1.7.8
+	 */
+	function bp_activity_link_preview_activate() {
+		if ( ! defined( 'BP_PLATFORM_VERSION' ) ) {
+			return;
+		}
+		wp_die(
+			esc_html__( 'Activity Link Preview For BuddyPress cannot be activated on BuddyBoss Platform, which has its own link previews. It works with BuddyPress only.', 'buddypress-activity-link-preview' ),
+			esc_html__( 'Plugin not activated', 'buddypress-activity-link-preview' ),
+			array( 'back_link' => true )
+		);
+	}
+}
+register_activation_hook( __FILE__, 'bp_activity_link_preview_activate' );
+
 if ( ! function_exists( 'bp_activity_link_preview_should_load_assets' ) ) {
 	/**
 	 * Determine whether the current page renders a BuddyPress activity stream
