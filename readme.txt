@@ -120,7 +120,7 @@ No data is sent to Wbcom Designs, and the plugin itself collects nothing.
 
 = Manual Installation =
 
-1. Upload the `buddypress-activity-link-preview` folder to `/wp-content/plugins/`
+1. Upload the `activity-link-preview-for-buddypress` folder to `/wp-content/plugins/`
 2. Activate the plugin through the 'Plugins' menu in WordPress
 3. Make sure BuddyPress is active
 4. Paste a link into an activity post and the preview appears automatically
