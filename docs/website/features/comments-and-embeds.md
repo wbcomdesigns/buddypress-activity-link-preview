@@ -19,7 +19,7 @@ These scripts are covered on the Performance and Security page and in the plugin
 
 ## Inline video and rich embeds through oEmbed
 
-Video and rich media links from oEmbed providers that WordPress supports (YouTube, Vimeo and others) render as an inline player. The embed HTML is generated on the server with `wp_oembed_get()` when the activity is saved and stored with the activity, so the player renders on display without a live external fetch. The `iframe` element used by these embeds is added to BuddyPress's allowed activity tags.
+Video and rich media links from oEmbed providers that WordPress supports (YouTube, Vimeo and others) render as an inline player. The embed HTML is generated on the server with `wp_oembed_get()` when the activity is saved and stored with the activity, so the player renders on display without a live external fetch. The player is added after BuddyPress has filtered the member's text, so members still cannot post their own `iframe`.
 
 ## Short URL resolution
 
@@ -27,4 +27,4 @@ Short URLs are resolved to their real destination before the preview is built, s
 
 ## Reddit is skipped
 
-Reddit links are deliberately not previewed. Preview data is not saved for `www.reddit.com` URLs.
+Reddit links are deliberately not previewed, on reddit.com, any of its subdomains and redd.it. The composer shows "Link previews are not shown for this site." and nothing is saved or shown in posts or comments.

@@ -103,6 +103,7 @@ plugin never maintains a duplicate OS-driven palette.
     border: 1px solid var(--bpalp-border, #e5e5e5);
     border-radius: 3px !important;
     position: relative;
+    max-width: 100%;
     overflow: auto;
     zoom: 1;
 }
@@ -111,9 +112,10 @@ plugin never maintains a duplicate OS-driven palette.
     margin: 0 0 15px;
 }
 
-.activity-video-preview .activity-link-preview-container {
+.activity-link-preview-container.activity-video-preview,
+.activity-comment-link-preview-container.activity-video-preview {
     border: 0;
-    border-radius: 0;
+    border-radius: 0 !important; /* beats the container's 3px !important */
     margin: 0;
     padding: 0;
     max-width: 640px;
@@ -156,6 +158,7 @@ plugin never maintains a duplicate OS-driven palette.
 .activity-list .activity-item .activity-content .activity-link-preview-title,
 .activity-link-preview-title {
     margin: 0 0 15px;
+    overflow-wrap: anywhere;
 }
 
 .activity-link-preview-title a:hover {
@@ -255,15 +258,6 @@ plugin never maintains a duplicate OS-driven palette.
     margin-top: 5px;
 }
 
-/* Targets BuddyBoss Platform's own composer markup, not ours - nothing in this
-   plugin emits #activity-url-scrapper-url. Kept because it only costs a selector
-   and removing it silently changes BuddyBoss-paired sites; do not assume it is
-   dead without testing against an active BuddyBoss install. */
-#activity-url-scrapper-url {
-    color: var(--bpalp-text-strong, rgba(0, 0, 0, 0.6));
-    font-size: 14px;
-}
-
 /* Dismiss sits top-right, the corner every other close control in the stream uses.
    It was previously pinned inset-inline-start, which put it top-left on desktop
    while a narrow-screen rule moved it right - two different corners for the same
@@ -288,19 +282,6 @@ plugin never maintains a duplicate OS-driven palette.
     font-size: 20px;
 }
 
-/* BuddyBoss Platform's own composer wrapper - it renders the oEmbed card edge to
-   edge, so the dismiss needs a filled chip to stay legible over it. Same corner as
-   the default case above. */
-.activity-post-form-link-wp-embed #activity-close-link-suggestion {
-    top: 8px;
-    inset-inline-end: 8px;
-    inset-inline-start: auto;
-    background: var(--bpalp-surface, #fff);
-    z-index: 11;
-    min-width: 40px;
-    min-height: 40px;
-    border-radius: 50%;
-}
 
 /* Overlays the thumbnail, so it stays smaller than the 40px card control - 32px
    still clears the WCAG 2.2 SC 2.5.8 minimum of 24px without covering a quarter of
@@ -408,6 +389,11 @@ plugin never maintains a duplicate OS-driven palette.
     top: 5px;
     text-decoration: none;
     z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
 }
 
 [id^="activity-close-comment-link-suggestion"] .dashicons.dashicons-no-alt {
@@ -424,15 +410,15 @@ plugin never maintains a duplicate OS-driven palette.
     text-decoration: none;
     background: rgba(0, 0, 0, 0.6);
     border-radius: 50%;
-    width: 18px;
-    height: 18px;
-    text-align: center;
-    line-height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
 }
 
 [id^="activity-comment-link-preview-close-image"] .dashicons.dashicons-no-alt {
-    font-size: 14px;
-    line-height: 18px;
+    font-size: 16px;
 }
 
 /* Comment navigation buttons */
@@ -492,6 +478,7 @@ plugin never maintains a duplicate OS-driven palette.
         margin: 10px 0;
     }
 
+    #activity-url-scrapper-img-holder,
     .activity-link-preview-image {
         max-width: 100px;
         margin-inline-end: 10px;
@@ -578,11 +565,17 @@ plugin never maintains a duplicate OS-driven palette.
 }
 
 /* Hover effects */
-[id^="activity-close-comment-link-suggestion"]:hover {
-    color: #d33;
+#activity-close-link-suggestion:hover,
+#activity-close-link-suggestion:focus,
+[id^="activity-close-comment-link-suggestion"]:hover,
+[id^="activity-close-comment-link-suggestion"]:focus {
+    color: var(--bpalp-title, #1d2327);
+    background: transparent;
 }
 
-[id^="activity-comment-link-preview-close-image"]:hover {
+[id^="activity-comment-link-preview-close-image"]:hover,
+[id^="activity-comment-link-preview-close-image"]:focus {
+    color: #fff;
     background: rgba(0, 0, 0, 0.8);
 }
 /*--------------------------------------------------------------
@@ -621,6 +614,7 @@ never fights the small-screen "float: none" stack rule.
 --------------------------------------------------------------*/
 
 @media screen and (min-width: 24.0625em) {
+    [dir="rtl"] #activity-url-scrapper-img-holder,
     [dir="rtl"] .activity-link-preview-image,
     [dir="rtl"] .activity-comment-link-preview-container .activity-link-preview-image {
         float: right;

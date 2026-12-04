@@ -6,67 +6,42 @@
 	var currentCommentId = null;
 	var currentlyLoadingUrl = null; // Track URL currently being loaded to prevent duplicate requests
 
-	// BuddyBoss AJAX interceptor - inject link preview data into post_update requests
-	// BuddyBoss constructs its own AJAX data and doesn't serialize form hidden fields
+	// Nouveau builds the post_update and new_activity_comment requests itself (text only),
+	// so the composer's preview never reaches the server unless it is added here. Send
+	// exactly what the composer shows: its hidden link_* / comment_link_* fields (including
+	// the video flag and a removed image), or, for a comment whose preview the member
+	// cancelled, comment_link_dismissed=1 so the server does not rebuild one from the text.
 	jQuery(document).ajaxSend(function (event, jqXHR, settings) {
-		// Skip if BuddyBoss has its own link preview active
-		if (typeof bp_activity_link_preview !== 'undefined' && bp_activity_link_preview.buddyboss_link_preview_active) {
-			return;
-		}
-
-		// Only intercept post_update actions
 		if (!settings.data || typeof settings.data !== 'string') {
 			return;
 		}
 
-		// Check if this is a post_update action (could be JSON or URL-encoded)
-		var isPostUpdate = false;
-		var dataObj = null;
+		var params = new URLSearchParams(settings.data);
+		var action = params.get('action');
+		var extra = {};
+		var $fields;
 
-		try {
-			// Try parsing as JSON first (BuddyBoss format)
-			dataObj = JSON.parse(settings.data);
-			if (dataObj.action === 'post_update') {
-				isPostUpdate = true;
+		if ('post_update' === action) {
+			$fields = $('#whats-new-attachments .bp-link-preview-hidden input');
+		} else if ('new_activity_comment' === action) {
+			var $attachments = $('#comment-attachments-' + params.get('form_id'));
+			if ($attachments.data('bpalpDismissed')) {
+				extra.comment_link_dismissed = '1';
 			}
-		} catch (e) {
-			// Try URL-encoded format
-			if (settings.data.indexOf('action=post_update') !== -1) {
-				isPostUpdate = true;
-			}
-		}
-
-		if (!isPostUpdate) {
+			$fields = $attachments.find('.bp-link-preview-hidden input');
+		} else {
 			return;
 		}
 
-		// Get link preview data from hidden fields
-		var $linkUrl = $('input[name="link_url"]');
-		var $linkTitle = $('input[name="link_title"]');
-		var $linkDescription = $('input[name="link_description"]');
-		var $linkImage = $('input[name="link_image"]');
+		$fields.each(function () {
+			extra[this.name] = this.value;
+		});
 
-		// Only add if we have link preview data
-		if ($linkUrl.length > 0 && $linkUrl.val()) {
-			if (dataObj) {
-				// JSON format - add to object and re-stringify
-				dataObj.link_url = $linkUrl.val();
-				dataObj.link_title = $linkTitle.val() || '';
-				dataObj.link_description = $linkDescription.val() || '';
-				if (!dataObj.link_image && $linkImage.length > 0) {
-					dataObj.link_image = $linkImage.val();
-				}
-				settings.data = JSON.stringify(dataObj);
-			} else {
-				// URL-encoded format - append parameters
-				settings.data += '&link_url=' + encodeURIComponent($linkUrl.val());
-				settings.data += '&link_title=' + encodeURIComponent($linkTitle.val() || '');
-				settings.data += '&link_description=' + encodeURIComponent($linkDescription.val() || '');
-				if (settings.data.indexOf('link_image=') === -1 && $linkImage.length > 0) {
-					settings.data += '&link_image=' + encodeURIComponent($linkImage.val());
-				}
+		$.each(extra, function (name, value) {
+			if (!params.has(name)) {
+				settings.data += '&' + encodeURIComponent(name) + '=' + encodeURIComponent(value);
 			}
-		}
+		});
 	});
 
 	// Tweets render inside Twitter's own iframe, so the plugin's CSS tokens cannot
@@ -219,6 +194,10 @@
 
 	// Remove an existing link preview (and its hidden fields/storage) when
 	// the URL has been deleted from the input. Counterpart of loadLinkPreview.
+	var attachmentFor = function (isComment, commentId) {
+		return (isComment && commentId) ? '#comment-attachments-' + commentId : '#whats-new-attachments';
+	};
+
 	var removeLinkPreview = function (isComment, commentId) {
 		var attachmentContainer = (isComment && commentId) ? '#comment-attachments-' + commentId : '#whats-new-attachments';
 		var containerClass = (isComment && commentId) ? 'activity-comment-url-scrapper-container' : 'activity-url-scrapper-container';
@@ -267,7 +246,14 @@
 	var loadLinkPreview = function (url, isComment, commentId, quiet) {
 		var regexp = /^(http:\/\/www\.|https:\/\/www\.|http:\/\/|https:\/\/)?[a-z0-9]+([\-\.]{1}[a-z0-9]+)*\.[a-z]{2,24}(:[0-9]{1,5})?(\/.*)?$/;
 		url = $.trim(url);
-		
+
+		// The preview on screen belongs to another URL (edited or replaced link): drop it and
+		// its hidden fields now, so a failed or slow parse never leaves the old card attached.
+		var shown = $(attachmentFor(isComment, commentId) + ' .bp-link-preview-hidden input[name$="link_url"]').val();
+		if (shown && shown !== url) {
+			removeLinkPreview(isComment, commentId);
+		}
+
 		if (regexp.test(url)) {
 			var urlResponse = false;
 			if (loadedURLs.length) {
@@ -320,11 +306,13 @@
 						setURLResponse(response.data, url, isComment, commentId);
 					} else if (response && response.error) {
 						// Parse endpoint rejected the URL - surface the message (not for a guessed bare domain).
+						removeLinkPreview(isComment, commentId);
 						if (!quiet) {
 							showPreviewError(response.error, isComment, commentId);
 						}
 					} else if (response && response.success === false && response.data && response.data.message) {
 						// wp_send_json_error() shape (auth/nonce failures).
+						removeLinkPreview(isComment, commentId);
 						showPreviewError(response.data.message, isComment, commentId);
 					} else if (response) {
 						// Backward compatibility with old response format
@@ -392,8 +380,9 @@
 			}
 		}
 
-		// A preview rendered: an earlier failure notice no longer applies.
+		// A preview rendered: an earlier failure notice or cancel no longer applies.
 		$(attachmentContainer + ' .bpalp-preview-error').remove();
+		$(attachmentContainer).removeData('bpalpDismissed');
 
 		var title = response.title || '';
 		var description = response.description || '';
@@ -726,21 +715,9 @@
 			if (commentId) {
 				commentId = commentId.replace('ac-form-', '');
 				
-				// Move comment link preview data to the form before submission
-				var $commentAttachments = $('#comment-attachments-' + commentId);
-				if ($commentAttachments.length > 0) {
-					var $hiddenFields = $commentAttachments.find('.bp-link-preview-hidden input[type="hidden"]');
-					if ($hiddenFields.length > 0) {
-						// Clone the hidden fields to the form
-						$hiddenFields.each(function() {
-							var $clonedField = $(this).clone();
-							$form.append($clonedField);
-						});
-					}
-				}
-				
 				setTimeout(function () {
 					$('#comment-attachments-' + commentId + ' .activity-comment-url-scrapper-container').remove();
+					$('#comment-attachments-' + commentId).removeData('bpalpDismissed');
 				}, 500);
 			}
 		});
@@ -757,6 +734,8 @@
 			var buttonId = $(this).attr('id');
 			var commentId = buttonId.replace('activity-close-comment-link-suggestion-', '');
 			$('#comment-attachments-' + commentId + ' .activity-comment-url-scrapper-container').remove();
+			// Tell the server not to rebuild the preview from the comment text.
+			$('#comment-attachments-' + commentId).data('bpalpDismissed', true);
 		});
 
 		// Enhanced image close handlers
@@ -765,12 +744,14 @@
 			var buttonId = $(this).attr('id');
 			var commentId = buttonId.replace('activity-comment-link-preview-close-image-', '');
 			$('#comment-attachments-' + commentId + ' #activity-url-scrapper-img-holder').hide();
+			$('#comment-attachments-' + commentId + ' input[name="comment_link_image"]').val('');
 		});
 
 		// Main activity image close handler
 		$(document).on('click', '#activity-link-preview-close-image', function (e) {
 			e.preventDefault();
-			$('#activity-url-scrapper-img-holder').hide();
+			$('#whats-new-attachments #activity-url-scrapper-img-holder').hide();
+			$('#whats-new-attachments input[name="link_image"]').val('');
 		});
 	});
 

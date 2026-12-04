@@ -6,16 +6,11 @@ The plugin declares these minimums in its plugin header and readme.
 |---|---|
 | WordPress | 6.5 or higher |
 | PHP | 8.1 or higher |
-| Community platform | BuddyPress 12.0 or higher, or BuddyBoss Platform |
+| Community platform | BuddyPress 12.0 or higher |
 
 ## Community platform dependency
 
-Either BuddyPress or BuddyBoss Platform must be installed and active. The plugin checks for this on every request:
-
-- On the front end it only registers its hooks when the dependency is present.
-- On `admin_init` it deactivates itself if neither BuddyPress nor BuddyBoss Platform is active, and shows an admin notice: "Activity Link Preview For BuddyPress requires BuddyPress or BuddyBoss Platform to be installed and active."
-
-The dependency is detected through the `BuddyPress` class, the `BP_PLATFORM_VERSION` constant, or the `BuddyBoss_Platform` class.
+The plugin header declares `Requires Plugins: buddypress`, so WordPress will not activate the plugin until BuddyPress is active. BuddyBoss Platform does not satisfy this: it has its own link previews. If BuddyPress is later deactivated or replaced by BuddyBoss Platform, the plugin registers no hooks and does nothing.
 
 ## Tested environment
 

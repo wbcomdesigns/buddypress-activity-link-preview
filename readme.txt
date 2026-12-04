@@ -3,7 +3,7 @@ Contributors: wbcomdesigns, vapvarun
 Tags: buddypress, activity, link preview, social, open graph
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 1.7.7
+Stable tag: 1.7.8
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,7 +16,7 @@ BuddyPress activity link preview displays image, title and description from webs
 
 **Activity Link Preview For BuddyPress** turns a plain URL into a rich card. When a member pastes a link into the activity composer or a comment, the plugin reads the page, pulls a title, description and image, and shows a preview card before they post. Saved previews render server-side, so they still display when JavaScript is off.
 
-It needs BuddyPress or BuddyBoss Platform active. There is no settings page: previews work as soon as you activate the plugin, and developers can change behaviour through filters.
+It needs BuddyPress, and is not for BuddyBoss Platform, which has its own link previews. There is no settings page: previews work as soon as you activate the plugin, and developers can change behaviour through filters.
 
 = What you get =
 
@@ -44,8 +44,7 @@ It needs BuddyPress or BuddyBoss Platform active. There is no settings page: pre
 * Nonce verification, logged-in-only parsing, and sanitized and escaped output.
 
 **Works alongside your platform**
-* On BuddyBoss Platform with its own link preview enabled, this plugin stands down so you never get two cards on one post.
-* On Youzify with its wall URL preview enabled, it does the same.
+* On Youzify with its wall URL preview enabled, this plugin stands down so you never get two cards on one post.
 * Preview data is included in the BuddyPress REST API activity response.
 
 **Developer friendly**
@@ -88,12 +87,12 @@ Our support team can help with setup, theme compatibility and troubleshooting. R
 
 * WordPress 6.5 and higher
 * PHP 8.1 and higher
-* BuddyPress 12.0+ or BuddyBoss Platform (required - the plugin deactivates itself if neither is active)
+* BuddyPress 12.0+ (required - WordPress will not activate the plugin without it)
 * Tested with popular themes including BuddyX, Reign and Youzify
 
-= What's New in 1.7.6 =
+= What's New in 1.7.8 =
 
-Twitter/X and Facebook embeds now appear on every activity view, including single activity pages, and tweets follow your site's dark mode. Links typed without http:// get a preview, cards take their colours from Reign, BuddyX Pro and block themes, and the composer controls are easier to tap. See the changelog for the full list.
+The preview card always matches the link you are posting: editing or removing the link clears the old card, and cancelling a preview on a comment keeps it off. Members can no longer post their own embedded frames. See the changelog for the full list.
 
 == Third-Party Services ==
 
@@ -121,9 +120,9 @@ No data is sent to Wbcom Designs, and the plugin itself collects nothing.
 
 = Manual Installation =
 
-1. Upload the `buddypress-activity-link-preview` folder to `/wp-content/plugins/`
+1. Upload the `activity-link-preview-for-buddypress` folder to `/wp-content/plugins/`
 2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Make sure BuddyPress or BuddyBoss Platform is active
+3. Make sure BuddyPress is active
 4. Paste a link into an activity post and the preview appears automatically
 
 There is no settings page. The plugin works as soon as it is activated.
@@ -132,13 +131,13 @@ There is no settings page. The plugin works as soon as it is activated.
 
 * WordPress 6.5 or higher
 * PHP 8.1 or higher
-* BuddyPress 12.0 or higher, or BuddyBoss Platform
+* BuddyPress 12.0 or higher
 
 == Frequently Asked Questions ==
 
 = What are the plugin requirements? =
 
-WordPress 6.5 or higher, PHP 8.1 or higher, and either BuddyPress 12.0+ or BuddyBoss Platform. If neither BuddyPress nor BuddyBoss is active, the plugin deactivates itself and shows a notice explaining why.
+WordPress 6.5 or higher, PHP 8.1 or higher, and BuddyPress 12.0+. WordPress will not activate the plugin until BuddyPress is active.
 
 = Why doesn't the preview show for some URLs? =
 
@@ -164,15 +163,15 @@ Yes. The plugin includes:
 
 = Does it work with BuddyBoss? =
 
-It runs on BuddyBoss Platform, but it deliberately gets out of the way of BuddyBoss's own link preview. If BuddyBoss Platform is active with its native link preview enabled, this plugin stands down and lets BuddyBoss render the card, so you never see two previews on the same post. If you turn the BuddyBoss link preview off, this plugin takes over.
+No, and it is not needed there. BuddyBoss Platform has its own link previews, and WordPress will not activate this plugin on a BuddyBoss site.
 
 = Does it work with Youzify? =
 
-Same idea. If Youzify is active and its wall URL preview is enabled, this plugin leaves the content alone so Youzify's preview is the only one shown. Turn the Youzify wall URL preview off and this plugin handles the card instead.
+If Youzify is active and its wall URL preview is enabled, this plugin leaves the content alone so Youzify's preview is the only one shown. Turn the Youzify wall URL preview off and this plugin handles the card instead.
 
 = Does it work with BuddyNext? =
 
-It is not needed there. BuddyNext has its own feed with link previews built in, which you switch on or off in its Social settings. This plugin is for BuddyPress and BuddyBoss Platform activity streams.
+It is not needed there. BuddyNext has its own feed with link previews built in, which you switch on or off in its Social settings. This plugin is for BuddyPress activity streams.
 
 = What happens when someone shares a link to a profile or a group on my own site? =
 
@@ -197,6 +196,22 @@ It has been tested with BuddyX, BuddyX Pro and Reign, in light and dark mode, an
 1. Link preview in an activity post - title, description and image pulled from the shared link.
 
 == Changelog ==
+
+= 1.7.8 - December 2026 =
+
+The preview always matches the link being posted, and members can no longer embed their own frames.
+
+* Fix      - Editing, replacing or mistyping a link now removes the old preview, and a card is only saved when its link is still in the post, so a post can no longer go out with a card for a link it no longer contains.
+* Fix      - Cancelling a preview on a comment now keeps the comment free of a card. The card used to come back after posting.
+* Fix      - Removing the image from a preview before posting now saves the card without that image.
+* Fix      - Reddit links are now skipped on every Reddit address, and the composer says so instead of showing a card that disappears on posting.
+* Fix      - Video previews no longer show a stray border or overflow their column.
+* Fix      - On phones the preview image in the composer is sized to fit, and in right-to-left languages it sits on the correct side.
+* Fix      - Very long titles in a preview now wrap inside the card on every theme.
+* Fix      - The close buttons on comment previews are larger and easier to tap, and their hover colour no longer changes with the theme's link colour.
+* Security - Members can no longer place their own embedded frames in activity posts. The plugin no longer widens the HTML BuddyPress allows in posts, which also stops it affecting other plugins' content.
+* Compat   - The plugin now requires BuddyPress, and WordPress will not activate it without it. It is not used on BuddyBoss Platform, which has its own link previews.
+* Compat   - The download now installs into the same activity-link-preview-for-buddypress folder as WordPress.org, and a second copy in another folder is skipped instead of stopping the site with an error.
 
 = 1.7.7 - November 2026 =
 

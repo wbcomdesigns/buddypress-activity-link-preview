@@ -8,7 +8,7 @@ There is nothing to configure. Once the plugin is active, previews are part of p
 2. Type or paste a URL into the composer.
 3. The plugin detects the URL and shows a preview card with a title, description and image.
 4. If the page offers several images, use the previous and next buttons to choose one. The counter shows "Image X of Y".
-5. If you decide not to include the preview, use the cancel control in the card.
+5. If you decide not to include the preview, use the cancel control in the card. The post or comment then goes out without a card. If you edit or replace the link, the old card is removed straight away and a new one is built for the new link.
 6. Post the activity. The card is saved with the post and shown to everyone who sees it.
 
 ## Commenting with a link

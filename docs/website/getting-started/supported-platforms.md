@@ -11,7 +11,7 @@
 | Twitter / X | Native embed via Twitter's widget script | **Yes** |
 | Facebook | Native embed via the Facebook SDK | **Yes** |
 | Short URLs (bit.ly and similar) | Resolved to the destination, then previewed as above | Depends on destination |
-| Reddit | Skipped deliberately | - |
+| Reddit (reddit.com, subdomains, redd.it) | Skipped deliberately | - |
 
 Twitter/X and Facebook are the only two link types that require JavaScript, because both networks will only render their own embeds through their own script. Everything else displays with JavaScript disabled.
 
@@ -42,5 +42,5 @@ No data is sent to Wbcom Designs, and the plugin itself collects nothing.
 
 ## Working alongside other plugins
 
-- On **BuddyBoss Platform** with its own link preview enabled, this plugin stands down so you never get two cards on one post.
+- **BuddyBoss Platform** is not supported: it has its own link previews, and WordPress will not activate this plugin there.
 - On **Youzify** with its wall URL preview enabled, it does the same.
